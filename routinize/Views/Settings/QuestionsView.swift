@@ -8,7 +8,7 @@ struct QuestionsView: View {
     @State private var target: ReflectionQuestion?
     @State private var draft = ""
     @State private var showAlert = false
-    @AppStorage(Pro.key) private var pro = true
+    @AppStorage(Pro.key) private var pro = false
 
     var body: some View {
         List {

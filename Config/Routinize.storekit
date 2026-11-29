@@ -1,0 +1,58 @@
+{
+  "identifier" : "A1B2C3D4",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "39000",
+      "familyShareable" : false,
+      "internalID" : "6000000003",
+      "localizations" : [ { "description" : "한 번 결제로 프로 기능을 계속 사용해요.", "displayName" : "프로 평생", "locale" : "ko" } ],
+      "productID" : "com.kimjuheon.routinize.pro.lifetime",
+      "referenceName" : "Pro Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : { "_locale" : "ko_KR", "_storefront" : "KOR" },
+  "subscriptionGroups" : [
+    {
+      "id" : "21000001",
+      "localizations" : [],
+      "name" : "Routinize Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "2500",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "6000000001",
+          "introductoryOffer" : null,
+          "localizations" : [ { "description" : "모든 프로 기능", "displayName" : "프로 월간", "locale" : "ko" } ],
+          "productID" : "com.kimjuheon.routinize.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Pro Monthly",
+          "subscriptionGroupID" : "21000001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : []
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "17000",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6000000002",
+          "introductoryOffer" : null,
+          "localizations" : [ { "description" : "모든 프로 기능 (약 43% 할인)", "displayName" : "프로 연간", "locale" : "ko" } ],
+          "productID" : "com.kimjuheon.routinize.pro.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Pro Yearly",
+          "subscriptionGroupID" : "21000001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : []
+        }
+      ]
+    }
+  ],
+  "version" : { "major" : 3, "minor" : 0 }
+}

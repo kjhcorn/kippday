@@ -11,7 +11,9 @@ struct RootTabView: View {
     @Environment(\.modelContext) private var context
     @AppStorage(TrafficKey.green) private var green = TrafficKey.defaultGreen
     @State private var newBadges: [Badge] = []
-    @State private var tab: AppTab = .today
+    @SceneStorage("tab") private var tab: AppTab = .today
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(Pro.key) private var pro = false
     @AppStorage(ModeKey.current) private var currentMode = ""
     @AppStorage(NotifKey.morningOn) private var morningOn = false
     @AppStorage(NotifKey.morningMinutes) private var morningMinutes = NotifKey.defaultMorning
@@ -20,9 +22,11 @@ struct RootTabView: View {
 
     /// 알림에 영향을 주는 값이 하나라도 바뀌면 달라지는 문자열
     private var signature: String {
-        routines.map { "\($0.id)\($0.name)\($0.emoji)\($0.weekdays)\($0.reminderMinutes ?? -1)\($0.modeIDs)" }.joined()
+        let today = Date().dayStart
+        return routines.map { "\($0.id)\($0.name)\($0.emoji)\($0.weekdays)\($0.reminderMinutes ?? -1)\($0.nagMinutes ?? -1)\($0.modeIDs)" }.joined()
             + schedules.map { "\($0.date)\($0.modeID)" }.joined()
             + vacations.map { "\($0.start)\($0.end)" }.joined() + currentMode
+            + "\(today)\(pro)" + completions.filter { $0.date == today }.compactMap { $0.routine?.id.uuidString }.sorted().joined()
             + "\(morningOn)\(morningMinutes)\(eveningOn)\(eveningMinutes)"
     }
 
@@ -48,6 +52,9 @@ struct RootTabView: View {
         } message: {
             Text(newBadges.map { "\($0.emoji) \($0.title)" }.joined(separator: "\n"))
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background, pro { Task { await CloudBackup.save(from: context) } }
+        }
         .task(id: signature) { await Notifications.sync(routines, plan: ModePlan(currentModeID: currentMode, schedules: schedules, vacations: vacations)) }
     }
 
@@ -61,7 +68,7 @@ struct RootTabView: View {
     }
 }
 
-enum AppTab: CaseIterable {
+enum AppTab: String, CaseIterable {
     case today, planner, stats, routines, settings
 
     var title: String {

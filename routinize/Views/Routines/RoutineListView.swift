@@ -7,7 +7,7 @@ struct RoutineListView: View {
     @State private var editing: Routine?
     @State private var adding = false
     @State private var showPro = false
-    @AppStorage(Pro.key) private var pro = true
+    @AppStorage(Pro.key) private var pro = false
 
     var body: some View {
         NavigationStack {

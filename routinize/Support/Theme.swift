@@ -7,7 +7,11 @@ enum Theme {
     static let ink = dynamic(light: (0.20, 0.14, 0.11, 1), dark: (0.96, 0.93, 0.88, 1))
     static let shadowInk = dynamic(light: (0.20, 0.14, 0.11, 1), dark: (0.96, 0.93, 0.88, 0.30))
     static let card = dynamic(light: (1.00, 0.99, 0.96, 1), dark: (0.19, 0.16, 0.14, 1))
-    static let paper = Color("WarmBackground")
+    /// 프로가 아니면 항상 기본(크림) 테마. 테마가 바뀌면 RoutinizeApp 이 화면을 다시 그린다.
+    static var current: AppTheme {
+        guard UserDefaults.standard.bool(forKey: Pro.key) else { return .cream }
+        return AppTheme(rawValue: UserDefaults.standard.string(forKey: AppTheme.key) ?? "") ?? .cream
+    }
 
     private static func dynamic(light: (CGFloat, CGFloat, CGFloat, CGFloat), dark: (CGFloat, CGFloat, CGFloat, CGFloat)) -> Color {
         Color(uiColor: UIColor { trait in
@@ -17,10 +21,21 @@ enum Theme {
     }
 }
 
+extension EnvironmentValues {
+    /// 현재 적용된 색상 테마. RoutinizeApp 이 넣어 주고, 바뀌면 이걸 읽는 화면만 다시 그려진다.
+    @Entry var appTheme: AppTheme = .cream
+}
+
+/// 테마 종이색 배경 (`.background { PaperBackground() }`)
+struct PaperBackground: View {
+    @Environment(\.appTheme) private var theme
+    var body: some View { theme.paper }
+}
+
 extension View {
     /// List / Form 에 붙이면 기본 회색 배경 대신 따뜻한 배경이 깔린다.
     func warmBackground() -> some View {
-        scrollContentBackground(.hidden).background(Theme.paper)
+        scrollContentBackground(.hidden).background { PaperBackground() }
     }
 
     /// 외곽선 + 밀린 그림자가 있는 스티커 카드. `tint` 는 카드색 위에 얹는 색.

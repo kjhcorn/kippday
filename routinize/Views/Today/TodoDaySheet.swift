@@ -19,7 +19,7 @@ struct TodoDaySheet: View {
                 }
                 .padding(20)
             }
-            .background(Theme.paper.ignoresSafeArea())
+            .background { PaperBackground().ignoresSafeArea() }
             .navigationTitle("날짜별 할 일")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("완료") { dismiss() } } }

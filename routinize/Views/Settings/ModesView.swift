@@ -11,7 +11,7 @@ struct ModesView: View {
     @State private var editing: RoutineMode?
     @State private var addingMode = false
     @State private var showPro = false
-    @AppStorage(Pro.key) private var pro = true
+    @AppStorage(Pro.key) private var pro = false
     @State private var addingSchedule = false
     @State private var addingVacation = false
 

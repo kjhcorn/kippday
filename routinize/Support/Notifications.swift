@@ -33,6 +33,7 @@ enum Notifications {
         let d = UserDefaults.standard
         let cal = Calendar.current
         let now = Date()
+        let pro = d.bool(forKey: Pro.key)
         var pending: [(Date, UNNotificationRequest)] = []
 
         func queue(_ id: String, _ title: String, _ body: String, day: Date, minutes: Int) {
@@ -52,6 +53,10 @@ enum Notifications {
             for r in routines where plan.includes(r, on: day) {
                 if let m = r.reminderMinutes {
                     queue(r.id.uuidString, "\(r.emoji) \(r.name)", "가볍게 시작해 볼까요?", day: day, minutes: m)
+                }
+                // 프로: 완료하면 앱이 sync 를 다시 돌려서 오늘치가 사라진다. 앞으로의 날은 미리 등록해 두고, 그날 안 했을 때만 울린다.
+                if pro, let m = r.nagMinutes, !r.completions.contains(where: { $0.date == day }) {
+                    queue("\(r.id.uuidString)-nag", "\(r.emoji) \(r.name)", "아직 안 했어요. 오늘 가볍게 한 번만 해 볼까요?", day: day, minutes: m)
                 }
             }
             if d.bool(forKey: NotifKey.morningOn) {

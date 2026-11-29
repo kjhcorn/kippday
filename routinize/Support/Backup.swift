@@ -24,6 +24,7 @@ struct BackupFile: Codable {
         var modeIDs: [UUID]?
         var kind: String?; var unit: String?; var valueMin: Double?; var valueMax: Double?
         var lightText: String?; var basicText: String?; var highText: String?
+        var nagMinutes: Int?
     }
     struct M: Codable { var id: UUID; var name: String; var emoji: String; var sortOrder: Int }
     struct SC: Codable { var date: Date; var modeID: UUID }
@@ -52,7 +53,7 @@ enum Backup {
                 .init(id: $0.id, name: $0.name, emoji: $0.emoji, weekdays: $0.weekdays, timeSlot: $0.timeSlot,
                       sortOrder: $0.sortOrder, reminderMinutes: $0.reminderMinutes, createdAt: $0.createdAt,
                       modeIDs: $0.modeIDs, kind: $0.kind.rawValue, unit: $0.unit, valueMin: $0.valueMin, valueMax: $0.valueMax,
-                      lightText: $0.lightText, basicText: $0.basicText, highText: $0.highText)
+                      lightText: $0.lightText, basicText: $0.basicText, highText: $0.highText, nagMinutes: $0.nagMinutes)
             },
             completions: try context.fetch(FetchDescriptor<Completion>()).compactMap { c in
                 c.routine.map { .init(routineID: $0.id, date: c.date, level: c.level.rawValue, value: c.value) }
@@ -82,15 +83,11 @@ enum Backup {
                             confettiOn: d.object(forKey: EffectKey.confetti) as? Bool))
     }
 
-    /// 임시 폴더에 `routinize-backup-날짜.json` 을 쓰고 URL 을 돌려준다 (ShareLink 용).
-    static func exportFile(in context: ModelContext) throws -> URL {
+    static func encode(_ file: BackupFile) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
-        let name = "routinize-backup-\(Date().formatted(.iso8601.year().month().day())).json"
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
-        try encoder.encode(make(in: context)).write(to: url, options: .atomic)
-        return url
+        return try encoder.encode(file)
     }
 
     /// 기존 데이터를 모두 지우고 백업으로 교체한다. 디코딩에 실패하면 아무것도 건드리지 않는다.
@@ -115,6 +112,7 @@ enum Backup {
             let routine = Routine(name: r.name, emoji: r.emoji, weekdays: r.weekdays, timeSlot: r.timeSlot, sortOrder: r.sortOrder)
             routine.id = r.id
             routine.reminderMinutes = r.reminderMinutes
+            routine.nagMinutes = r.nagMinutes
             routine.createdAt = r.createdAt
             routine.modeIDs = r.modeIDs ?? []
             routine.kind = RoutineKind(rawValue: r.kind ?? "") ?? .check

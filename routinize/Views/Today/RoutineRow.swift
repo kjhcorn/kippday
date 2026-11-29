@@ -15,7 +15,7 @@ struct RoutineRow: View {
                 Text(routine.emoji)
                     .font(.jua(size: 28))
                     .frame(width: 52, height: 52)
-                    .background(Circle().fill(Theme.paper))
+                    .background { PaperBackground().clipShape(Circle()) }
                     .overlay { Circle().stroke(Theme.ink, lineWidth: 2) }
 
                 VStack(alignment: .leading, spacing: 2) {

@@ -41,6 +41,8 @@ final class Routine {
     var sortOrder: Int = 0
     /// 알림 시간(자정 기준 분). nil = 알림 없음
     var reminderMinutes: Int?
+    /// 프로: 두 번째 알림 시간. 그날 이미 완료했으면 울리지 않는다. nil = 없음
+    var nagMinutes: Int?
     /// 소속 모드. 비어 있으면 모든 모드에서 표시
     var modeIDs: [UUID] = []
     /// 난이도별 설명 (예: 스트레칭 5분). 비어 있는 단계는 선택지에서 빠진다.

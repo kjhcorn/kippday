@@ -7,7 +7,7 @@ struct PlannerView: View {
     @State private var tool: Tool = .paint(0)
     @State private var editingLabels = false
     @State private var showPro = false
-    @AppStorage(Pro.key) private var pro = true
+    @AppStorage(Pro.key) private var pro = false
     @Query(sort: \PlannerLabel.sortOrder) private var labels: [PlannerLabel]
     @Environment(\.modelContext) private var context
 
@@ -24,7 +24,7 @@ struct PlannerView: View {
             topBar
             PlannerGrid(day: day, tool: tool, labels: labels)
         }
-        .background(Theme.paper.ignoresSafeArea())
+        .background { PaperBackground().ignoresSafeArea() }
         .task { PlannerLabel.seedIfNeeded(in: context) }
         .sheet(isPresented: $editingLabels) { PlannerLabelsSheet() }
         .sheet(isPresented: $showPro) { ProSheet() }
@@ -119,6 +119,7 @@ struct PlannerView: View {
 }
 
 private struct PlannerGrid: View {
+    @Environment(\.appTheme) private var theme
     let day: Date
     let tool: PlannerView.Tool
     let labels: [PlannerLabel]
@@ -212,7 +213,7 @@ private struct PlannerGrid: View {
                 // 라벨이 없는 칸(옛 데이터)은 회색
                 let fill: Color? = key.map { k in labels.first { $0.key == k }?.color ?? .gray }
                 RoundedRectangle(cornerRadius: 4)
-                    .fill(fill ?? Theme.paper)
+                    .fill(fill ?? theme.paper)
                     .overlay { RoundedRectangle(cornerRadius: 4).stroke(Theme.ink.opacity(fill == nil ? 0.18 : 0.6), lineWidth: 1) }
                     .frame(width: cellW)
             }

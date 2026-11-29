@@ -13,8 +13,11 @@ struct RoutineEditView: View {
     @State private var slot: TimeSlot
     @State private var reminderOn: Bool
     @State private var reminderTime: Date
+    @State private var nagOn: Bool
+    @State private var nagTime: Date
+    @State private var showPro = false
     @State private var denied = false
-    @AppStorage(Pro.key) private var pro = true
+    @AppStorage(Pro.key) private var pro = false
     @State private var modeIDs: Set<UUID>
     @State private var levelTexts: [String]
     @State private var kind: RoutineKind
@@ -38,6 +41,8 @@ struct RoutineEditView: View {
         _modeIDs = State(initialValue: Set(routine?.modeIDs ?? []))
         _reminderOn = State(initialValue: routine?.reminderMinutes != nil)
         _reminderTime = State(initialValue: Date(minutes: routine?.reminderMinutes ?? 9 * 60))
+        _nagOn = State(initialValue: routine?.nagMinutes != nil)
+        _nagTime = State(initialValue: Date(minutes: routine?.nagMinutes ?? 20 * 60))
     }
 
     private var canSave: Bool {
@@ -123,14 +128,23 @@ struct RoutineEditView: View {
                     }
                 }
 
-                Section("알림") {
+                Section {
                     Toggle("알림 받기", isOn: Notifications.gated($reminderOn, denied: $denied))
                     if reminderOn {
                         DatePicker("시간", selection: $reminderTime, displayedComponents: .hourAndMinute)
+                        Toggle("안 했으면 다시 알림 (프로)", isOn: Binding(
+                            get: { nagOn && pro },
+                            set: { if pro { nagOn = $0 } else { showPro = true } }))
+                        if nagOn && pro {
+                            DatePicker("다시 알림 시간", selection: $nagTime, displayedComponents: .hourAndMinute)
+                        }
                     }
+                } footer: {
+                    Text("다시 알림은 그날 이미 완료했다면 울리지 않아요.")
                 }
             }
             .notificationDeniedAlert($denied)
+            .sheet(isPresented: $showPro) { ProSheet() }
             .warmBackground()
             .navigationTitle(routine == nil ? "새 루틴" : "루틴 수정")
             .navigationBarTitleDisplayMode(.inline)
@@ -153,11 +167,13 @@ struct RoutineEditView: View {
             routine.modeIDs = Array(modeIDs)
             applyDetails(to: routine)
             routine.reminderMinutes = reminderOn ? reminderTime.minutesOfDay : nil
+            routine.nagMinutes = reminderOn && nagOn && pro ? nagTime.minutesOfDay : nil
         } else {
             let new = Routine(name: trimmed, emoji: icon, weekdays: days, timeSlot: slot, sortOrder: nextOrder)
             new.modeIDs = Array(modeIDs)
             applyDetails(to: new)
             new.reminderMinutes = reminderOn ? reminderTime.minutesOfDay : nil
+            new.nagMinutes = reminderOn && nagOn && pro ? nagTime.minutesOfDay : nil
             context.insert(new)
         }
         dismiss()

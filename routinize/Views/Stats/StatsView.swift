@@ -13,7 +13,8 @@ struct StatsView: View {
     @AppStorage(ModeKey.current) private var currentMode = ""
     @State private var weekly = true
     @State private var showPro = false
-    @AppStorage(Pro.key) private var pro = true
+    @State private var showYear = false
+    @AppStorage(Pro.key) private var pro = false
 
     private var data: StatsData { StatsData(routines: routines, completions: completions, entries: entries,
                   plan: ModePlan(currentModeID: currentMode, schedules: schedules, vacations: vacations)) }
@@ -69,11 +70,18 @@ struct StatsView: View {
                     Section("\(series.routine.emoji) \(series.routine.name)") { valueChart(series) }
                 }
 
+                Section {
+                    Button { if pro { showYear = true } else { showPro = true } } label: {
+                        Label(pro ? "올해 리포트 보기" : "올해 리포트 (프로)", systemImage: "book.pages")
+                    }
+                }
+
                 Section("캘린더") { MonthCalendar(data: data, light: light) }
             }
             .warmBackground()
             .navigationTitle("통계")
             .sheet(isPresented: $showPro) { ProSheet() }
+            .navigationDestination(isPresented: $showYear) { YearReportView() }
         }
     }
 

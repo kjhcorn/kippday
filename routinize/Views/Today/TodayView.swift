@@ -155,7 +155,7 @@ private struct TodayContent: View {
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(Theme.paper.ignoresSafeArea())
+        .background { PaperBackground().ignoresSafeArea() }
         .toolbar(.hidden, for: .navigationBar)
         .animation(.default, value: light)
         .overlay { if showConfetti { ConfettiView().ignoresSafeArea() } }
@@ -165,8 +165,12 @@ private struct TodayContent: View {
             showConfetti = true
             Task { try? await Task.sleep(for: .seconds(3)); showConfetti = false }
         }
-        .task(id: "\(day)\(light)\(doneCount)\(todays.count)") {
-            WidgetSnapshot(day: day, state: String(describing: light), done: doneCount, total: todays.count).save()
+        .task(id: "\(day)\(light)\(doneCount)\(todays.count)\(todays.map { "\($0.emoji)\($0.name)\(doneIDs.contains($0.persistentModelID))" })") {
+            let items = todays.prefix(6).map { r in
+                WidgetSnapshot.Item(emoji: r.emoji, name: r.name, done: doneIDs.contains(r.persistentModelID))
+            }
+            WidgetSnapshot(day: day, state: String(describing: light), done: doneCount, total: todays.count,
+                           items: items, pro: Pro.isActive, theme: Theme.current.rawValue).save()
         }
         .task(id: day) { askCarryOver = !overdue.isEmpty }
         .alert("못 끝낸 할 일이 \(overdue.count)개 있어요", isPresented: $askCarryOver) {
