@@ -12,6 +12,7 @@ struct RootTabView: View {
     @AppStorage(TrafficKey.green) private var green = TrafficKey.defaultGreen
     @State private var newBadges: [Badge] = []
     @SceneStorage("tab") private var tab: AppTab = .today
+    /// 읽기만 해도 앱 복귀 때 body 가 다시 계산돼서, 날짜가 바뀌었으면 알림이 다시 등록된다.
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(Pro.key) private var pro = false
     @AppStorage(ModeKey.current) private var currentMode = ""
@@ -22,6 +23,7 @@ struct RootTabView: View {
 
     /// 알림에 영향을 주는 값이 하나라도 바뀌면 달라지는 문자열
     private var signature: String {
+        _ = scenePhase
         let today = Date().dayStart
         return routines.map { "\($0.id)\($0.name)\($0.emoji)\($0.weekdays)\($0.reminderMinutes ?? -1)\($0.nagMinutes ?? -1)\($0.modeIDs)" }.joined()
             + schedules.map { "\($0.date)\($0.modeID)" }.joined()
@@ -51,9 +53,6 @@ struct RootTabView: View {
             Button("확인", role: .cancel) {}
         } message: {
             Text(newBadges.map { "\($0.emoji) \($0.title)" }.joined(separator: "\n"))
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .background, pro { Task { await CloudBackup.save(from: context) } }
         }
         .task(id: signature) { await Notifications.sync(routines, plan: ModePlan(currentModeID: currentMode, schedules: schedules, vacations: vacations)) }
     }

@@ -21,14 +21,12 @@ struct SettingsView: View {
     @State private var denied = false
     @AppStorage(Pro.key) private var pro = false
     @AppStorage(AppTheme.key) private var themeRaw = AppTheme.cream.rawValue
-    @AppStorage(CloudBackup.lastKey) private var lastCloudBackup = 0.0
     @Environment(\.modelContext) private var context
     @State private var showPro = false
     @State private var backupMessage: String?
     @State private var importing = false
     @State private var exportDoc: BackupDocument?
     @State private var exporting = false
-    @State private var restoring = false
     @State private var pendingRestore: URL?
     #if DEBUG
     @AppStorage(Pro.debugKey) private var debugPro = false
@@ -83,29 +81,10 @@ struct SettingsView: View {
                         catch { backupMessage = "백업 파일을 만들지 못했어요." }
                     }
                     Button("백업 파일에서 복원") { importing = true }
-                    if pro {
-                        LabeledContent("iCloud 자동 백업", value: lastCloudBackup > 0
-                            ? Date(timeIntervalSince1970: lastCloudBackup).formatted(.dateTime.month().day().hour().minute().locale(Locale(identifier: "ko_KR")))
-                            : "아직 없어요")
-                        Button("지금 iCloud에 백업") {
-                            Task { backupMessage = await CloudBackup.save(from: context, force: true) ? "iCloud에 백업했어요." : "백업하지 못했어요. 설정에서 iCloud 로그인을 확인해 주세요." }
-                        }
-                    }
-                    Button {
-                        Task {
-                            restoring = true
-                            defer { restoring = false }
-                            if let url = await CloudBackup.download() { pendingRestore = url }
-                            else { backupMessage = "복원할 iCloud 백업을 찾지 못했어요. iCloud 로그인과 인터넷 연결을 확인해 주세요." }
-                        }
-                    } label: {
-                        HStack { Text("iCloud 백업에서 복원"); if restoring { Spacer(); ProgressView() } }
-                    }
-                    .disabled(restoring)
                 } header: {
                     Text("백업")
                 } footer: {
-                    Text(pro ? "앱을 나갈 때마다 iCloud에 자동으로 백업해요. 새 기기에서는 'iCloud 백업에서 복원'을 눌러 주세요." : "iCloud 자동 백업은 프로 기능이에요. 파일 백업은 무료예요.")
+                    Text("백업 파일에는 회고와 숫자 기록도 들어 있어요. 보관과 공유에 주의해 주세요.")
                 }
 
                 Section("효과") {
