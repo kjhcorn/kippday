@@ -94,6 +94,7 @@ enum AppTab: String, CaseIterable {
 
 /// 화면 아래에 떠 있는 스티커 탭 바. 선택된 탭만 라벨이 펼쳐진다.
 private struct FloatingTabBar: View {
+    @Environment(\.appTheme) private var theme
     @Binding var selection: AppTab
 
     var body: some View {
@@ -110,7 +111,7 @@ private struct FloatingTabBar: View {
                     }
                     .foregroundStyle(on ? Color.white : Theme.ink)
                     .padding(.horizontal, on ? 16 : 14).padding(.vertical, 10)
-                    .background { if on { Capsule().fill(Color.accentColor).overlay { Capsule().stroke(Theme.ink, lineWidth: 2) } } }
+                    .background { if on { Capsule().fill(theme.accentColor).overlay { Capsule().stroke(Theme.ink, lineWidth: 2) } } }
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.title)

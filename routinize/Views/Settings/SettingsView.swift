@@ -159,7 +159,7 @@ struct SettingsView: View {
             VStack(spacing: 6) {
                 ZStack {
                     Circle().fill(t.paper)
-                    Circle().fill(t.accent ?? Color.accentColor).padding(10)
+                    Circle().fill(t.accentColor).padding(10)
                     Circle().stroke(Theme.ink, lineWidth: selected ? 3 : 1.5)
                     if !pro && t != .cream {
                         Image(systemName: "lock.fill").font(.caption).foregroundStyle(.white)

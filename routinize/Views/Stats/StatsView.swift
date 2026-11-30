@@ -3,6 +3,7 @@ import SwiftData
 import Charts
 
 struct StatsView: View {
+    @Environment(\.appTheme) private var theme
     @Query(sort: \Routine.sortOrder) private var routines: [Routine]
     @Query private var completions: [Completion]
     @Query private var entries: [DayEntry]
@@ -112,10 +113,10 @@ struct StatsView: View {
                 .font(.jua(.subheadline)).foregroundStyle(.secondary)
             Chart(series.points) { p in
                 LineMark(x: .value("날짜", p.date, unit: .day), y: .value(series.routine.name, p.value))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(theme.accentColor)
                     .interpolationMethod(.monotone)
                 PointMark(x: .value("날짜", p.date, unit: .day), y: .value(series.routine.name, p.value))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(theme.accentColor)
             }
             .chartYScale(domain: .automatic(includesZero: false))
             .chartXAxis {
@@ -163,7 +164,7 @@ struct StatsView: View {
                     Capsule().fill(Color.secondary.opacity(0.15))
                         .overlay(alignment: .leading) {
                             GeometryReader { g in
-                                Capsule().fill(Color.accentColor).frame(width: g.size.width * CGFloat(s.percent) / 100)
+                                Capsule().fill(theme.accentColor).frame(width: g.size.width * CGFloat(s.percent) / 100)
                             }
                         }
                         .frame(height: 12)
@@ -177,6 +178,7 @@ struct StatsView: View {
 }
 
 private struct MonthCalendar: View {
+    @Environment(\.appTheme) private var theme
     let data: StatsData
     let light: (DayStat) -> TrafficLight
     @State private var month = Calendar.current.dateInterval(of: .month, for: Date())!.start
@@ -217,7 +219,7 @@ private struct MonthCalendar: View {
             .font(.jua(.callout))
             .frame(maxWidth: .infinity, minHeight: 34)
             .background(l == .none ? Color.clear : l.color.opacity(0.45), in: Circle())
-            .overlay { if cal.isDateInToday(day) { Circle().stroke(Color.accentColor, lineWidth: 2) } }
+            .overlay { if cal.isDateInToday(day) { Circle().stroke(theme.accentColor, lineWidth: 2) } }
     }
 
     private func shift(_ by: Int) {

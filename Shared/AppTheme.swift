@@ -44,6 +44,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
         }
     }
 
+    /// `.tint()` 는 `Color.accentColor` 에 적용되지 않아서, 강조색을 직접 칠하는 곳은 이걸 쓴다.
+    var accentColor: Color { accent ?? .accentColor }
+
     var paper: Color {
         let p = paperRGB
         return Color(uiColor: UIColor { t in

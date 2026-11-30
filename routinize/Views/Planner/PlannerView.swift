@@ -3,6 +3,7 @@ import SwiftData
 
 /// 10분 플래너: 왼쪽 6칸 = 계획, 오른쪽 6칸 = 실제. 한 줄이 1시간.
 struct PlannerView: View {
+    @Environment(\.appTheme) private var theme
     @State private var day = Date().dayStart
     @State private var tool: Tool = .paint(0)
     @State private var editingLabels = false
@@ -99,7 +100,7 @@ struct PlannerView: View {
                 .font(.jua(.subheadline))
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 14).padding(.vertical, 8)
-                .sticker(tint: on ? Color.accentColor.opacity(0.35) : nil, radius: 18, depth: on ? 0 : 3)
+                .sticker(tint: on ? theme.accentColor.opacity(0.35) : nil, radius: 18, depth: on ? 0 : 3)
         }
         .buttonStyle(StickerButtonStyle())
         .padding(.bottom, 4)
@@ -112,7 +113,7 @@ struct PlannerView: View {
                 .font(.jua(.subheadline))
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, on ? 14 : 12).padding(.vertical, 8)
-                .sticker(tint: on ? (tint ?? Color.accentColor.opacity(0.35)) : nil, radius: 18, depth: on ? 0 : 3)
+                .sticker(tint: on ? (tint ?? theme.accentColor.opacity(0.35)) : nil, radius: 18, depth: on ? 0 : 3)
         }
         .buttonStyle(StickerButtonStyle())
     }

@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct RoutineEditView: View {
+    @Environment(\.appTheme) private var theme
     let routine: Routine?
     let nextOrder: Int
 
@@ -87,7 +88,7 @@ struct RoutineEditView: View {
                             }
                             .buttonStyle(.plain)
                             .frame(maxWidth: .infinity, minHeight: 36)
-                            .background(on ? Color.accentColor : Color.secondary.opacity(0.15), in: Circle())
+                            .background(on ? theme.accentColor : Color.secondary.opacity(0.15), in: Circle())
                             .foregroundStyle(on ? Color.white : .primary)
                         }
                     }

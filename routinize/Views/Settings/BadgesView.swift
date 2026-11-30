@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct BadgesView: View {
+    @Environment(\.appTheme) private var theme
     @Query private var routines: [Routine]
     @Query private var completions: [Completion]
     @Query private var entries: [DayEntry]
@@ -47,7 +48,7 @@ struct BadgesView: View {
             Text(badge.emoji).font(.jua(size: 36)).grayscale(date == nil ? 1 : 0).opacity(date == nil ? 0.35 : 1)
             Text(badge.title).font(.jua(.subheadline))
             Text(badge.detail).font(.jua(.caption2)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            if let date { Text(date.formatted(.dateTime.month().day())).font(.jua(.caption2)).foregroundStyle(Color.accentColor) }
+            if let date { Text(date.formatted(.dateTime.month().day())).font(.jua(.caption2)).foregroundStyle(theme.accentColor) }
         }
         .frame(maxWidth: .infinity, minHeight: 140)
         .padding(10)

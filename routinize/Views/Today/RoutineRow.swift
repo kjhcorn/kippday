@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct RoutineRow: View {
+    @Environment(\.appTheme) private var theme
     let routine: Routine
     let isDone: Bool
     /// 완료한 단계 표시 (단계가 있는 루틴만)
@@ -24,7 +25,7 @@ struct RoutineRow: View {
                         .foregroundStyle(Theme.ink.opacity(isDone ? 0.6 : 1))
                     if isDone, let valueText {
                         Text(valueText).font(.jua(.caption))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(theme.accentColor)
                     }
                     if isDone, let doneLevel, !routine.text(for: doneLevel).isEmpty {
                         Text("\(doneLevel.title) · \(routine.text(for: doneLevel))")

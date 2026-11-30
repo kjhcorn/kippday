@@ -17,6 +17,7 @@ struct TodayView: View {
 }
 
 private struct TodayContent: View {
+    @Environment(\.appTheme) private var theme
     let day: Date
 
     @Environment(\.modelContext) private var context
@@ -147,7 +148,7 @@ private struct TodayContent: View {
                         .foregroundStyle(Theme.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16)
-                        .sticker(tint: Color.accentColor.opacity(0.12), radius: 18, depth: 3)
+                        .sticker(tint: theme.accentColor.opacity(0.12), radius: 18, depth: 3)
                 }
             }
             .padding(.horizontal, 20)
@@ -223,7 +224,7 @@ private struct TodayContent: View {
                 .font(.jua(.subheadline))
                 .foregroundStyle(selected ? Color.white : Theme.ink)
                 .padding(.horizontal, 16).padding(.vertical, 9)
-                .sticker(tint: selected ? Color.accentColor : nil, radius: 20, depth: selected ? 0 : 3)
+                .sticker(tint: selected ? theme.accentColor : nil, radius: 20, depth: selected ? 0 : 3)
         }
         .buttonStyle(StickerButtonStyle())
     }
