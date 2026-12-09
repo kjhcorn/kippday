@@ -81,7 +81,7 @@ struct RoutinizeWidgetView: View {
 
     private var small: some View {
         VStack(spacing: 5) {
-            MoodFace(light: light).frame(width: 44, height: 44)
+            MoodFace(light: light).frame(width: 56, height: 56)
             Text(message)
                 .font(.jua(size: 15)).foregroundStyle(Theme.ink)
                 .multilineTextAlignment(.center).minimumScaleFactor(0.8)
@@ -120,7 +120,7 @@ struct RoutinizeWidgetView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(12)
+        .padding(18)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { stickerCard }
     }
@@ -157,6 +157,7 @@ struct RoutinizeWidgetView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 8)
     }
 
     /// 앱 카드처럼 색이 살짝 얹힌 종이 위에, 밀린 그림자 + 굵은 외곽선
@@ -195,5 +196,6 @@ struct RoutinizeWidget: Widget {
         .configurationDisplayName("오늘의 루틴")
         .description("오늘의 신호등 친구와 남은 루틴을 보여줘요. 중형·잠금화면은 프로 기능이에요.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
+        .contentMarginsDisabled() // 스티커 카드가 위젯 네모에 꽉 차게. 잠금화면용 뷰는 직접 여백을 준다.
     }
 }
