@@ -8,7 +8,7 @@ enum TrafficKey {
     static let defaultYellow = 30
 }
 
-enum TrafficLight: CaseIterable {
+enum TrafficLight: String, CaseIterable {
     case red, yellow, green, rest, vacation, none
 
     /// percent: 0...100
