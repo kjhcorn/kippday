@@ -80,14 +80,14 @@ struct RoutinizeWidgetView: View {
     }
 
     private var small: some View {
-        VStack(spacing: 8) {
-            MoodFace(light: light).frame(width: 60, height: 60)
+        VStack(spacing: 5) {
+            MoodFace(light: light).frame(width: 44, height: 44)
             Text(message)
                 .font(.jua(size: 15)).foregroundStyle(Theme.ink)
                 .multilineTextAlignment(.center).minimumScaleFactor(0.8)
             if showsProgress, let s = snap { progress(s) }
         }
-        .padding(12)
+        .padding(18)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { stickerCard }
     }
@@ -181,9 +181,8 @@ struct RoutinizeWidgetView: View {
                 .overlay { Capsule().stroke(Theme.ink, lineWidth: 1.5) }
             }
             .frame(height: 10)
-            Text("\(s.done)/\(s.total)").font(.jua(size: 12)).foregroundStyle(Theme.ink)
+            Text("\(s.done)/\(s.total)").font(.jua(size: 12)).foregroundStyle(Theme.ink).fixedSize()
         }
-        .padding(.horizontal, 6)
     }
 }
 
