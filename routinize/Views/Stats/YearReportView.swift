@@ -50,7 +50,7 @@ struct YearReportView: View {
             VStack(spacing: 20) {
                 if let card { card }
                 if let card, let image {
-                    ShareLink(item: image, preview: SharePreview("\(card.year) Routinize 리포트", image: image)) {
+                    ShareLink(item: image, preview: SharePreview("\(card.year) Kippday 리포트", image: image)) {
                         Label("이미지로 공유", systemImage: "square.and.arrow.up")
                             .font(.jua(.subheadline)).foregroundStyle(Theme.ink)
                             .frame(maxWidth: .infinity).padding(.vertical, 14)

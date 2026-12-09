@@ -93,7 +93,7 @@ extension View {
             }
             Button("닫기", role: .cancel) {}
         } message: {
-            Text("설정 앱에서 Routinize 알림을 허용해 주세요.")
+            Text("설정 앱에서 Kippday 알림을 허용해 주세요.")
         }
     }
 }
