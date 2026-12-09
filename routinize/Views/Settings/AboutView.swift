@@ -13,6 +13,7 @@ struct AboutView: View {
                 • 위젯은 같은 기기의 앱과 오늘의 신호등·남은 개수만 공유해요.
                 • 구독 결제는 Apple 이 처리하며, 앱은 결제 정보를 받지 않아요.
                 """)
+                Link("전체 처리방침 보기 (웹)", destination: URL(string: "https://kjhcorn.github.io/kippday/privacy.html")!)
             }
 
             Section("데이터 보관") {

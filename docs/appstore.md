@@ -44,7 +44,7 @@ Kippday
 • 현재 기간이 끝나기 최소 24시간 전에 해지하지 않으면 자동으로 갱신돼요.
 • 구독 관리와 해지는 설정 > Apple ID > 구독에서 할 수 있어요.
 • 이용약관: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-• 개인정보 처리방침: [처리방침 URL]
+• 개인정보 처리방침: https://kjhcorn.github.io/kippday/privacy.html
 
 ## 심사 메모 (App Review Information)
 - 로그인이나 계정이 필요 없습니다.
