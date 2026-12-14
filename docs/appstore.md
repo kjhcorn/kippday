@@ -58,3 +58,16 @@ Kippday
 3. 홈·잠금화면 위젯: "열지 않아도 한눈에" (중형·잠금화면은 프로 표시)
 4. 통계와 올해 리포트: "쌓인 하루를 돌아봐요" (프로 표시)
 5. 테마: "내 색으로 바꿔요" (프로 표시)
+
+## 지원 URL
+https://kjhcorn.github.io/kippday/
+
+## 인앱 구매 문구 (표시 이름 30자 / 설명 45자 이내)
+| 상품 ID | 표시 이름 | 설명 |
+|---|---|---|
+| com.kimjuheon.routinize.pro.monthly | Kippday 프로 (월간) | 모든 프로 기능을 매달 이용해요 |
+| com.kimjuheon.routinize.pro.yearly | Kippday 프로 (연간) | 모든 프로 기능을 1년 동안 이용해요 |
+| com.kimjuheon.routinize.pro.lifetime | Kippday 프로 (평생) | 한 번 결제로 모든 프로 기능을 계속 써요 |
+
+- 구독 그룹 이름: Kippday 프로
+- 심사용 스크린샷: 설정 > 프로 시작하기 화면 (3개 상품 모두 같은 화면 가능)
