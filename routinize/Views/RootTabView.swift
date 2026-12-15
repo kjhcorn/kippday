@@ -43,6 +43,9 @@ struct RootTabView: View {
             }
         }
         // safeAreaInset 은 NavigationStack 안쪽 스크롤뷰까지 전달되지 않아서, 탭 바 높이만큼 스크롤 여백을 직접 준다
+        #if DEBUG
+        .onAppear { ScreenshotSeed.run(context) { tab = $0 } }
+        #endif
         .contentMargins(.bottom, 76, for: .scrollContent)
         .overlay(alignment: .bottom) { FloatingTabBar(selection: $tab) }
         .font(.jua())
