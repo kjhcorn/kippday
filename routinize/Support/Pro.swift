@@ -34,6 +34,8 @@ final class ProStore {
     var products: [Product] = []
     var message: String?
     var busy = false
+    /// 월·연 구독이 유효하면 true. 평생 구매만 있으면 false (구독 관리 버튼을 숨김).
+    var hasSubscription = false
     private var started = false
 
     /// 앱 시작 때 한 번. 다른 기기·가족 공유·환불로 바뀐 구매도 `Transaction.updates` 로 들어온다.
@@ -57,9 +59,14 @@ final class ProStore {
     /// 현재 유효한 구매가 있으면 프로. 만료·환불되면 자동으로 꺼진다.
     func refresh() async {
         var unlocked = false
+        var subscribed = false
         for await result in Transaction.currentEntitlements {
-            if case .verified(let t) = result, t.revocationDate == nil, Self.productIDs.contains(t.productID) { unlocked = true }
+            if case .verified(let t) = result, t.revocationDate == nil, Self.productIDs.contains(t.productID) {
+                unlocked = true
+                if t.productType == .autoRenewable { subscribed = true }
+            }
         }
+        hasSubscription = subscribed
         #if DEBUG
         unlocked = unlocked || UserDefaults.standard.bool(forKey: Pro.debugKey)
         #endif
@@ -82,7 +89,14 @@ final class ProStore {
     func restore() async {
         busy = true
         defer { busy = false }
-        do { try await AppStore.sync() } catch { message = "복원하지 못했어요. App Store 로그인을 확인해 주세요." }
+        do {
+            try await AppStore.sync()
+        } catch {
+            // 동기화 자체가 실패하면 그 이유를 그대로 보여 준다 (아래 "내역 없음"으로 덮지 않음)
+            message = "복원하지 못했어요. App Store 로그인을 확인해 주세요."
+            await refresh()
+            return
+        }
         await refresh()
         if !UserDefaults.standard.bool(forKey: Pro.key) { message = "복원할 구매 내역이 없어요." }
     }
@@ -92,6 +106,7 @@ final class ProStore {
 struct ProSheet: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Pro.key) private var pro = false
+    @State private var showManage = false
     private let store = ProStore.shared
 
     var body: some View {
@@ -103,6 +118,14 @@ struct ProSheet: View {
                     Text(pro ? "프로를 이용 중이에요 🎉" : "프로에서 쓸 수 있어요")
                 } footer: {
                     Text("휴식, 휴가, 연속 기록 보호, 신호등, 기본 회고, 백업 파일, 소형 위젯은 계속 무료예요.")
+                }
+
+                if pro && store.hasSubscription {
+                    Section {
+                        Button("구독 관리") { showManage = true }
+                    } footer: {
+                        Text("구독 변경이나 해지는 여기서 할 수 있어요.")
+                    }
                 }
 
                 if !pro {
@@ -138,7 +161,8 @@ struct ProSheet: View {
             .navigationTitle("프로")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("닫기") { dismiss() } } }
-            .task { if store.products.isEmpty { await store.loadProducts() } }
+            .task { if store.products.isEmpty { await store.loadProducts() }; await store.refresh() }
+            .manageSubscriptionsSheet(isPresented: $showManage)
             .alert("알림", isPresented: Binding(get: { store.message != nil }, set: { if !$0 { store.message = nil } })) {
                 Button("확인", role: .cancel) {}
             } message: { Text(store.message ?? "") }

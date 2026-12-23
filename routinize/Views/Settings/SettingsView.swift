@@ -101,7 +101,7 @@ struct SettingsView: View {
             .notificationDeniedAlert($denied)
             .sheet(isPresented: $showPro) { ProSheet() }
             .fileExporter(isPresented: $exporting, document: exportDoc, contentType: .json,
-                          defaultFilename: "routinize-backup-\(Date().formatted(.iso8601.year().month().day()))") { result in
+                          defaultFilename: "kippday-backup-\(Date().formatted(.iso8601.year().month().day()))") { result in
                 if case .failure = result { backupMessage = "백업 파일을 저장하지 못했어요." }
             }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
