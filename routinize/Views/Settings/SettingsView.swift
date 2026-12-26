@@ -47,22 +47,29 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink("루틴 모드 · 휴가") { ModesView() }
-                    NavigationLink("회고 질문") { QuestionsView() }
+                    if pro || Sales.proEnabled { NavigationLink("회고 질문") { QuestionsView() } }
                     NavigationLink("배지") { BadgesView() }
                     NavigationLink("정보 · 개인정보 처리방침") { AboutView() }
                 }
 
-                Section {
-                    Button(pro ? "프로 이용 중 · 구독 관리" : "프로 시작하기") { showPro = true }
-                    #if DEBUG
-                    Toggle("[디버그] 프로 강제 켜기", isOn: $debugPro)
-                        .onChange(of: debugPro) { Task { await ProStore.shared.refresh() } }
-                    #endif
-                } header: {
-                    Text("프로")
+                if Sales.proEnabled {
+                    Section {
+                        Button(pro ? "프로 이용 중 · 구독 관리" : "프로 시작하기") { showPro = true }
+                    } header: {
+                        Text("프로")
+                    }
                 }
+                #if DEBUG
+                Section("디버그") {
+                    Toggle("[디버그] 프로 강제 켜기", isOn: $debugPro)
+                        .onChange(of: debugPro) { _, on in
+                            if Sales.proEnabled { Task { await ProStore.shared.refresh() } }
+                            else { UserDefaults.standard.set(on, forKey: Pro.key) }
+                        }
+                }
+                #endif
 
-                Section {
+                if pro || Sales.proEnabled { Section {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 14) {
                             ForEach(AppTheme.allCases) { t in swatch(t) }
@@ -73,7 +80,7 @@ struct SettingsView: View {
                     Text("테마 · 앱 아이콘")
                 } footer: {
                     Text(pro ? "테마를 고르면 앱 아이콘도 같은 색으로 바뀌어요." : "크림 외의 테마와 앱 아이콘은 프로 기능이에요.")
-                }
+                } }
 
                 Section {
                     Button("백업 파일 내보내기") {

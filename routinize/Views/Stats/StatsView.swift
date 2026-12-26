@@ -33,11 +33,13 @@ struct StatsView: View {
         NavigationStack {
             List {
                 Section {
-                    Picker("기간", selection: Binding(get: { weekly }, set: { if $0 || pro { weekly = $0 } else { showPro = true } })) {
-                        Text("주간").tag(true)
-                        Text("월간").tag(false)
+                    if pro || Sales.proEnabled {
+                        Picker("기간", selection: Binding(get: { weekly }, set: { if $0 || pro { weekly = $0 } else { showPro = true } })) {
+                            Text("주간").tag(true)
+                            Text("월간").tag(false)
+                        }
+                        .pickerStyle(.segmented)
                     }
-                    .pickerStyle(.segmented)
 
                     if rated.isEmpty {
                         ContentUnavailableView("아직 기록이 없어요", systemImage: "chart.bar")
@@ -71,9 +73,11 @@ struct StatsView: View {
                     Section("\(series.routine.emoji) \(series.routine.name)") { valueChart(series) }
                 }
 
-                Section {
-                    Button { if pro { showYear = true } else { showPro = true } } label: {
-                        Label(pro ? "올해 리포트 보기" : "올해 리포트 (프로)", systemImage: "book.pages")
+                if pro || Sales.proEnabled {
+                    Section {
+                        Button { if pro { showYear = true } else { showPro = true } } label: {
+                            Label(pro ? "올해 리포트 보기" : "올해 리포트 (프로)", systemImage: "book.pages")
+                        }
                     }
                 }
 

@@ -194,8 +194,8 @@ struct RoutinizeWidget: Widget {
             RoutinizeWidgetView(entry: entry)
         }
         .configurationDisplayName("오늘의 루틴")
-        .description("오늘의 신호등 친구와 남은 루틴을 보여줘요. 중형·잠금화면은 프로 기능이에요.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
+        .description(Sales.proEnabled ? "오늘의 신호등 친구와 남은 루틴을 보여줘요. 중형·잠금화면은 프로 기능이에요." : "오늘의 신호등 친구와 남은 루틴을 보여줘요.")
+        .supportedFamilies(Sales.proEnabled ? [.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular] : [.systemSmall])
         .contentMarginsDisabled() // 스티커 카드가 위젯 네모에 꽉 차게. 잠금화면용 뷰는 직접 여백을 준다.
     }
 }
