@@ -11,6 +11,7 @@ struct ModesView: View {
     @State private var editing: RoutineMode?
     @State private var addingMode = false
     @State private var showPro = false
+    @State private var showLimit = false
     @AppStorage(Pro.key) private var pro = false
     @State private var addingSchedule = false
     @State private var addingVacation = false
@@ -25,7 +26,8 @@ struct ModesView: View {
                 }
                 .onDelete(perform: deleteModes)
                 Button("모드 추가", systemImage: "plus") {
-                    if pro || modes.count < Pro.freeModeLimit { addingMode = true } else { showPro = true }
+                    if pro || modes.count < Pro.freeModeLimit { addingMode = true }
+                    else if Sales.proEnabled { showPro = true } else { showLimit = true }
                 }
             } header: {
                 Text("모드")
@@ -33,7 +35,7 @@ struct ModesView: View {
                 Text("루틴 편집에서 어떤 모드에 넣을지 고르세요. 오늘 탭에서 바로 전환할 수 있어요.")
             }
 
-            if !modes.isEmpty {
+            if !modes.isEmpty && (pro || Sales.proEnabled) {
                 Section("모드 예약") {
                     ForEach(upcoming) { s in
                         LabeledContent(s.date.formatted(.dateTime.month().day().weekday().locale(Locale(identifier: "ko_KR"))),
@@ -59,6 +61,9 @@ struct ModesView: View {
         .warmBackground()
         .navigationTitle("루틴 모드 · 휴가")
         .sheet(isPresented: $showPro) { ProSheet() }
+        .alert("루틴 모드는 \(Pro.freeModeLimit)개까지 만들 수 있어요", isPresented: $showLimit) {
+            Button("확인", role: .cancel) {}
+        } message: { Text("안 쓰는 모드를 지우면 새로 만들 수 있어요.") }
         .sheet(isPresented: $addingMode) { ModeEditSheet(mode: nil, nextOrder: (modes.map(\.sortOrder).max() ?? -1) + 1) }
         .sheet(item: $editing) { ModeEditSheet(mode: $0, nextOrder: 0) }
         .sheet(isPresented: $addingSchedule) {

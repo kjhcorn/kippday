@@ -7,6 +7,7 @@ struct RoutineListView: View {
     @State private var editing: Routine?
     @State private var adding = false
     @State private var showPro = false
+    @State private var showLimit = false
     @AppStorage(Pro.key) private var pro = false
 
     var body: some View {
@@ -39,11 +40,15 @@ struct RoutineListView: View {
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("추가", systemImage: "plus") {
-                        if pro || routines.count < Pro.freeRoutineLimit { adding = true } else { showPro = true }
+                        if pro || routines.count < Pro.freeRoutineLimit { adding = true }
+                        else if Sales.proEnabled { showPro = true } else { showLimit = true }
                     }
                 }
             }
             .sheet(isPresented: $showPro) { ProSheet() }
+            .alert("루틴은 \(Pro.freeRoutineLimit)개까지 만들 수 있어요", isPresented: $showLimit) {
+                Button("확인", role: .cancel) {}
+            } message: { Text("안 쓰는 루틴을 지우면 새로 만들 수 있어요.") }
             .sheet(isPresented: $adding) {
                 RoutineEditView(routine: nil, nextOrder: (routines.map(\.sortOrder).max() ?? -1) + 1)
             }

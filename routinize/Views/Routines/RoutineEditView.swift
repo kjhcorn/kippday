@@ -61,12 +61,14 @@ struct RoutineEditView: View {
                 }
 
                 Section {
-                    Picker("유형", selection: $kind) {
-                        Text("체크").tag(RoutineKind.check)
-                        Text("숫자 기록").tag(RoutineKind.number)
+                    if pro || Sales.proEnabled {
+                        Picker("유형", selection: $kind) {
+                            Text("체크").tag(RoutineKind.check)
+                            Text("숫자 기록").tag(RoutineKind.number)
+                        }
+                        .pickerStyle(.segmented)
+                        .disabled(!pro && kind == .check)
                     }
-                    .pickerStyle(.segmented)
-                    .disabled(!pro && kind == .check)
                     if kind == .number {
                         TextField("단위 (예: kg, 시간, 점)", text: $unit)
                         HStack {
@@ -76,7 +78,7 @@ struct RoutineEditView: View {
                         }
                     }
                 } footer: {
-                    Text(kind == .number ? "숫자를 기록하면 그날 완료로 쳐요. 범위는 비워 둘 수 있어요 (컨디션이면 1~5). 건강 기록은 참고용이며 의학적 조언이 아니에요." : pro ? "탭 한 번으로 완료해요." : "탭 한 번으로 완료해요. 숫자 기록과 난이도는 프로 기능이에요.")
+                    Text(kind == .number ? "숫자를 기록하면 그날 완료로 쳐요. 범위는 비워 둘 수 있어요 (컨디션이면 1~5). 건강 기록은 참고용이며 의학적 조언이 아니에요." : (pro || !Sales.proEnabled) ? "탭 한 번으로 완료해요." : "탭 한 번으로 완료해요. 숫자 기록과 난이도는 프로 기능이에요.")
                 }
 
                 Section("반복 요일") {
@@ -101,7 +103,7 @@ struct RoutineEditView: View {
                     .pickerStyle(.segmented)
                 }
 
-                if kind == .check { Section {
+                if kind == .check && (pro || Sales.proEnabled) { Section {
                     ForEach(Level.allCases) { level in
                         HStack {
                             Text(level.title).foregroundStyle(level.color).frame(width: 56, alignment: .leading)
@@ -133,15 +135,17 @@ struct RoutineEditView: View {
                     Toggle("알림 받기", isOn: Notifications.gated($reminderOn, denied: $denied))
                     if reminderOn {
                         DatePicker("시간", selection: $reminderTime, displayedComponents: .hourAndMinute)
-                        Toggle("안 했으면 다시 알림 (프로)", isOn: Binding(
-                            get: { nagOn && pro },
-                            set: { if pro { nagOn = $0 } else { showPro = true } }))
+                        if pro || Sales.proEnabled {
+                            Toggle(pro ? "안 했으면 다시 알림" : "안 했으면 다시 알림 (프로)", isOn: Binding(
+                                get: { nagOn && pro },
+                                set: { if pro { nagOn = $0 } else { showPro = true } }))
+                        }
                         if nagOn && pro {
                             DatePicker("다시 알림 시간", selection: $nagTime, displayedComponents: .hourAndMinute)
                         }
                     }
                 } footer: {
-                    Text("다시 알림은 그날 이미 완료했다면 울리지 않아요.")
+                    if pro || Sales.proEnabled { Text("다시 알림은 그날 이미 완료했다면 울리지 않아요.") }
                 }
             }
             .notificationDeniedAlert($denied)

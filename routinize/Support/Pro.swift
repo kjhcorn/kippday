@@ -42,6 +42,15 @@ final class ProStore {
     func start() {
         guard !started else { return }
         started = true
+        // 판매를 안 할 때는 StoreKit 을 부르지 않고 프로를 끈다 (디버그 빌드의 강제 켜기만 예외)
+        guard Sales.proEnabled else {
+            #if DEBUG
+            UserDefaults.standard.set(UserDefaults.standard.bool(forKey: Pro.debugKey), forKey: Pro.key)
+            #else
+            UserDefaults.standard.set(false, forKey: Pro.key)
+            #endif
+            return
+        }
         Task {
             for await result in Transaction.updates {
                 if case .verified(let t) = result { await t.finish() }

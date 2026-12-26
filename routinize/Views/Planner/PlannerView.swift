@@ -48,13 +48,15 @@ struct PlannerView: View {
                 }
                 step("chevron.right", 1)
                 Spacer()
-                Button { if pro { editingLabels = true } else { showPro = true } } label: {
-                    Image(systemName: "paintpalette.fill").font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(Theme.ink).frame(width: 34, height: 34)
-                        .sticker(radius: 17, depth: 2)
+                if pro || Sales.proEnabled {
+                    Button { if pro { editingLabels = true } else { showPro = true } } label: {
+                        Image(systemName: "paintpalette.fill").font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(Theme.ink).frame(width: 34, height: 34)
+                            .sticker(radius: 17, depth: 2)
+                    }
+                    .buttonStyle(StickerButtonStyle())
+                    .accessibilityLabel("카테고리 편집")
                 }
-                .buttonStyle(StickerButtonStyle())
-                .accessibilityLabel("카테고리 편집")
                 if !Calendar.current.isDateInToday(day) {
                     Button("오늘") { day = Date().dayStart }
                         .font(.jua(.subheadline))
